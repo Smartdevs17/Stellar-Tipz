@@ -118,3 +118,59 @@ export const formatXlmDisplay = (value: BigNumber): string => {
   const decimalPlaces = value.decimalPlaces() ?? 0;
   return value.toFormat(Math.min(7, Math.max(2, decimalPlaces)));
 };
+
+export const formatXLM = (
+  stroops: BigNumber | string | number | bigint,
+  decimals?: number,
+): string => {
+  let value: BigNumber;
+
+  if (typeof stroops === "bigint") {
+    value = new BigNumber(stroops.toString());
+  } else if (stroops instanceof BigNumber) {
+    value = stroops;
+  } else {
+    const parsed = new BigNumber(stroops);
+    if (parsed.isNaN()) {
+      return "0.00";
+    }
+    value = parsed;
+  }
+
+  if (value.isNegative()) {
+    value = value.abs();
+  }
+
+  if (value.isZero()) {
+    return "0.00";
+  }
+
+  const xlm = value.dividedBy(1e7);
+  const defaultDecimals = decimals !== undefined ? decimals : 7;
+  const formatted = xlm.toFormat(defaultDecimals, BigNumber.ROUND_DOWN);
+
+  return formatted.replace(/\.?0+$/, "") || "0.00";
+};
+
+export const xlmToStroops = (lumens: BigNumber | string | number): bigint => {
+  let value: BigNumber;
+
+  if (lumens instanceof BigNumber) {
+    value = lumens;
+  } else if (typeof lumens === "number") {
+    value = new BigNumber(lumens);
+  } else {
+    const trimmed = lumens.trim();
+    if (trimmed.startsWith("-")) {
+      throw new Error("Negative values not allowed");
+    }
+    value = new BigNumber(trimmed);
+  }
+
+  if (value.isNegative() || value.isNaN()) {
+    throw new Error("Invalid amount");
+  }
+
+  const stroops = value.times(1e7).decimalPlaces(0, BigNumber.ROUND_HALF_UP);
+  return BigInt(stroops.toString());
+};

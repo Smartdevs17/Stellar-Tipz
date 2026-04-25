@@ -7,6 +7,39 @@ export interface NetworkDetails {
   networkPassphrase: string;
 }
 
+export type NetworkType = "TESTNET" | "FUTURENET" | "MAINNET";
+
+const NETWORK_CONFIGS: Record<NetworkType, NetworkDetails> = {
+  TESTNET: {
+    network: "TESTNET",
+    networkUrl: "https://horizon-testnet.stellar.org",
+    networkPassphrase: "Test SDF Network ; September 2015",
+  },
+  FUTURENET: {
+    network: "FUTURENET",
+    networkUrl: "https://horizon-futurenet.stellar.org",
+    networkPassphrase: "Test SDF Future Network ; October 2022",
+  },
+  MAINNET: {
+    network: "MAINNET",
+    networkUrl: "https://horizon.stellar.org",
+    networkPassphrase: "Public Global Stellar Network ; September 2015",
+  },
+};
+
+export const getNetworkConfig = (network?: NetworkType): NetworkDetails => {
+  const net = (network || env.network) as NetworkType;
+  if (net === "MAINNET") {
+    return NETWORK_CONFIGS.MAINNET;
+  }
+  if (net === "FUTURENET") {
+    return NETWORK_CONFIGS.FUTURENET;
+  }
+  return NETWORK_CONFIGS.TESTNET;
+};
+
+export const isMainnet = (): boolean => env.network === "MAINNET";
+
 export const TESTNET_DETAILS = {
   network: env.network,
   networkUrl: env.horizonUrl,
